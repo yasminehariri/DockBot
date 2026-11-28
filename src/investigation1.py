@@ -1,3 +1,5 @@
+# Investigation 1 DFA (inventory validation, k = 3, Section 1.2)
+
 from dfa_simulator import DFA
 
 

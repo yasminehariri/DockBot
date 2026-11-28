@@ -4,34 +4,25 @@ def inventory_checker(w):
     if any(symbol not in {"p", "d", "c"} for symbol in w):
         return False
 
-    # check every prefix
-    for i in range(len(w) + 1):
+    # start with zero items held
+    inventory = 0
 
-        u = w[:i]
+    # update the inventory after each symbol (one pass over the input)
+    for symbol in w:
 
-        pickups = u.count("p")
-        drops = u.count("d")
+        if symbol == "p":
+            inventory += 1      # pick up one item
+        elif symbol == "d":
+            inventory -= 1      # drop one item
+        # "c" (scan) does not change the inventory
 
-        inventory = pickups - drops
-
+        # the inventory of the current prefix must stay between 0 and 3
         if inventory < 0 or inventory > 3:
             return False
 
     # check final inventory
-    return w.count("p") == w.count("d")
-
-def inventory_checker(w):
-    if any(symbol not in {"p", "d", "c"} for symbol in w):
-        return False
-    inventory = 0
-    for symbol in w:
-        if symbol == "p":
-            inventory += 1
-        elif symbol == "d":
-            inventory -= 1
-        if inventory < 0 or inventory > 3:
-            return False
     return inventory == 0
+
 
 def history_checker(w):
 

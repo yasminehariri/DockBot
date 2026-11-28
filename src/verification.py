@@ -36,6 +36,9 @@ def verify_dfa(name, dfa, checker):
 
     errors = []
 
+    # accepted strings counted separately for each length
+    accepted_by_length = [0] * (MAX_LENGTH + 1)
+
     for w in generate_strings(MAX_LENGTH):
 
         dfa_result, trace = dfa.run(w)
@@ -45,6 +48,7 @@ def verify_dfa(name, dfa, checker):
 
         if dfa_result:
             accepted += 1
+            accepted_by_length[len(w)] += 1
         else:
             rejected += 1
 
@@ -71,6 +75,7 @@ def verify_dfa(name, dfa, checker):
         "disagreements": disagreements,
         "accepted": accepted,
         "rejected": rejected,
+        "accepted_by_length": accepted_by_length,
         "errors": errors
     }
 
@@ -89,8 +94,13 @@ def display_results(result):
     print("Accepted strings:", result["accepted"])
     print("Rejected strings:", result["rejected"])
 
+    # accepted strings for each input length
+    print("\nLength | Inputs | Accepted by DFA")
+    for length, count in enumerate(result["accepted_by_length"]):
+        print(f"{length:>6} | {3 ** length:>6} | {count:>6}")
+
     if result["disagreements"] == 0:
-        print("Verification: PASS")
+        print("\nVerification: PASS")
     else:
         print("Verification: FAIL")
 
@@ -158,6 +168,26 @@ def save_results(results):
     print(errors_file)
 
 
+def check_counting_formula(result):
+
+    # Investigation 2 has a closed-form count, giving a third independent check:
+    # a string of length n >= 3 is accepted iff its third symbol from the end
+    # is c, and the other n - 1 positions are free, so 3^(n-1) strings are accepted.
+    expected = [3 ** (n - 1) if n >= 3 else 0 for n in range(MAX_LENGTH + 1)]
+    expected_total = sum(expected)
+
+    print("\n" + "=" * 60)
+    print("Investigation 2 - counting formula check")
+    print("=" * 60)
+    print("Expected accepted strings (sum of 3^(n-1), n = 3..10):", expected_total)
+    print("Accepted by the DFA:", result["accepted"])
+
+    if expected == result["accepted_by_length"]:
+        print("Formula check: PASS (matches for every length)")
+    else:
+        print("Formula check: FAIL")
+
+
 def run_verification():
 
     print("DOCKBOT - EXHAUSTIVE VERIFICATION")
@@ -179,6 +209,8 @@ def run_verification():
 
     display_results(result1)
     display_results(result2)
+
+    check_counting_formula(result2)
 
     save_results([result1, result2])
 

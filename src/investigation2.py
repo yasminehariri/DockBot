@@ -1,3 +1,4 @@
+# Investigation 2 DFA (minimal 8-state DFA from Section 2.2)
 
 from dfa_simulator import DFA
 

@@ -2,6 +2,7 @@
 from investigation1 import inventory_dfa
 from investigation2 import history_dfa
 from verification import run_verification
+from rejected_alternative import analyze_rejected_alternative
 from reference_checkers import (
     inventory_checker,
     history_checker
@@ -27,7 +28,7 @@ def test_examples(title, dfa, checker, test_cases):
             passed += 1
 
         print(f"\nInput: {w or 'ε'}")
-        print("State trace:", " -> ".join(trace))
+        print("State trace:", dfa.format_trace(w, trace))
         print("Expected:", "ACCEPT" if expected else "REJECT")
         print("DFA:", "ACCEPT" if dfa_result else "REJECT")
         print("Checker:", "ACCEPT" if checker_result else "REJECT")
@@ -70,7 +71,8 @@ def test_investigation2():
         ("ppcdd", True),
         ("ppdc", False),
         ("ccpdd", False),
-        ("pdc", False)
+        ("pdc", False),
+        ("cccp", True)
     ]
 
     test_examples(
@@ -97,12 +99,37 @@ def interactive_test(dfa, checker):
         result, trace = dfa.run(w)
         reference = checker(w)
 
-        print("State trace:", " -> ".join(trace))
+        print("State trace:", dfa.format_trace(w, trace))
         print("Final state:", trace[-1])
         print("DFA:", "ACCEPT" if result else "REJECT")
         print("Checker:", "ACCEPT" if reference else "REJECT")
         print("Agreement:", "YES" if result == reference else "NO")
 
+
+
+def individual_examples():
+
+    # Section 6.4: one informative input chosen by each team member
+    examples = [
+        ("Rama Mohamad", "Investigation 1", inventory_dfa, "ppppdddd",
+         "Exceeding the maximum inventory capacity"),
+        ("Yasmine El Hariri", "Investigation 2", history_dfa, "cccp",
+         "Several c's, but only the third symbol from the end decides"),
+    ]
+
+    print("\n" + "=" * 60)
+    print("INDIVIDUAL VERIFICATION CONTRIBUTIONS")
+    print("=" * 60)
+
+    for name, investigation, dfa, w, prop in examples:
+
+        result, trace = dfa.run(w)
+
+        print(f"\nContributor: {name} ({investigation})")
+        print("Input:", w)
+        print("Property investigated:", prop)
+        print("Visited states:", dfa.format_trace(w, trace))
+        print("Final result:", "ACCEPT" if result else "REJECT")
 
 
 def main():
@@ -118,7 +145,9 @@ def main():
         print("3. Custom Investigation 1 input")
         print("4. Custom Investigation 2 input")
         print("5. Run exhaustive verification")
-        print("6. Exit")
+        print("6. Individual verification examples")
+        print("7. Rejected alternative analysis")
+        print("8. Exit")
 
         choice = input("\nSelect an option: ")
 
@@ -144,6 +173,12 @@ def main():
             run_verification()
 
         elif choice == "6":
+            individual_examples()
+
+        elif choice == "7":
+            analyze_rejected_alternative()
+
+        elif choice == "8":
             break
 
         else:
