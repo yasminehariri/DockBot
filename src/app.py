@@ -15,10 +15,10 @@ from rejected_alternative import naive_inventory_checker
 ALPHABET = {"p", "d", "c"}
 
 # colors used in the page and the diagrams
-ACCENT = "#3b5bdb"
-ACCEPT = "#2b8a3e"
-REJECT = "#c92a2a"
-VISITED = "#dbe4ff"
+ACCENT = "#2456ad"
+ACCEPT = "#13795b"
+REJECT = "#b42336"
+VISITED = "#dceaff"
 CURRENT = "#ffd43b"
 
 # meaning of each state, as explained in the report
@@ -75,7 +75,7 @@ st._config.set_option("theme.base", "light")
 st._config.set_option("theme.primaryColor", ACCENT)
 
 # page style
-st.set_page_config(page_title="DockBot Verification", page_icon="🤖", layout="wide")
+st.set_page_config(page_title="DockBot Verification", layout="wide")
 
 st.markdown(f"""
 <style>
@@ -122,6 +122,40 @@ st.markdown(f"""
 </style>
 """, unsafe_allow_html=True)
 
+
+
+# DOCKBOT_UI_V2
+st.markdown("""
+<style>
+.stApp { background: #f5f7fb; color: #17263a; }
+[data-testid="stHeader"] { background: #f5f7fb; }
+.block-container { max-width: 1440px; padding: 2.8rem 2.2rem 2rem; }
+h1,h2,h3,h4 { color: #17263a; letter-spacing: -0.025em; }
+.hero { background: #101f35; border-radius: 12px; padding: 1.35rem 1.65rem; margin-bottom: 1rem; border: 1px solid #243a55; }
+.hero .eyebrow { color: #9eb9d8; font-size: .69rem; letter-spacing: .13em; font-weight: 700; margin-bottom: .35rem; }
+.hero h1 { color: #fff; font-size: 2.25rem; line-height: 1.08; }
+.hero-sub { font-size: 1.05rem; color: #e0e9f4; margin-top: .3rem; }
+.hero p { color: #b3c6dc; font-size: .83rem; margin-top: .55rem; }
+.card { border: 1px solid #dce4ef; border-radius: 10px; padding: .85rem .95rem; box-shadow: none; min-height: 82px; }
+.label { color: #56677d; font-size: .68rem; font-weight: 650; letter-spacing: .07em; }
+.value { color: #17263a; font-size: 1.15rem; }
+.badge { font-size: .76rem; padding: .28rem .55rem; border-radius: 5px; letter-spacing: .035em; }
+.ok { background: #e5f4ed; color: #13795b; }
+.no { background: #fcebef; color: #b42336; }
+.rule { background: #eaf0fa; border-left: 3px solid #2456ad; color: #243a55; border-radius: 0 7px 7px 0; padding: .8rem 1rem; }
+.chip { background: #dceaff; color: #20477f; border-radius: 5px; }
+.chip.dim { background: #edf1f6; color: #64748b; }
+.stTabs [data-baseweb="tab-list"] { gap: .7rem; border-bottom: 1px solid #dce4ef; }
+.stTabs [data-baseweb="tab"] { font-size: .86rem; font-weight: 600; padding: .5rem .6rem; }
+.stButton button { border-radius: 7px; min-height: 2.35rem; font-weight: 600; }
+.stButton button[kind="secondary"] { background: #fff; border-color: #dce4ef; color: #243a55; }
+[data-testid="stTextInput"] input { font-family: Consolas, monospace; }
+[data-testid="stGraphVizChart"] { background: #fff; border: 1px solid #dce4ef; border-radius: 10px; padding: .75rem; }
+[data-testid="stExpander"] { background: #fff; border-radius: 8px; }
+[data-testid="stDataFrame"] { border-radius: 8px; }
+@media (max-width: 700px) { .block-container { padding: 1rem; } .hero { padding: 1rem; } }
+</style>
+""", unsafe_allow_html=True)
 
 def show_word(w):
 
@@ -200,7 +234,8 @@ def dfa_diagram(dfa, order, layout, trace, upto, positions=None):
 
         pos = f', pos="{positions[state][0]},{positions[state][1]}!"' if positions else ""
 
-        dot.append(f'{state} [shape={shape}, fillcolor="{fill}", penwidth={width}{pos}];')
+        outline = ACCEPT if state in dfa.F else (REJECT if state == "qD" else "#52647B")
+        dot.append(f'{state} [shape={shape}, fillcolor="{fill}", color="{outline}", penwidth={width}{pos}];')
 
     # group symbols that go between the same two states into one edge
     edges = {}
@@ -234,10 +269,11 @@ def simulator_tab(key):
 
     st.markdown(f'<div class="rule"><b>{info["title"]}.</b> {info["rule"]}</div>', unsafe_allow_html=True)
 
-    left, right = st.columns([5, 6], gap="large")
+    left, right = st.columns([5, 7], gap="medium")
 
     with left:
 
+        st.markdown("#### Command sequence")
         # quick example buttons
         st.markdown('<div class="label">Try an example</div>', unsafe_allow_html=True)
         buttons = st.columns(4)
@@ -266,16 +302,16 @@ def simulator_tab(key):
         with c1:
             card("DFA", badge(dfa_result))
         with c2:
-            card("Checker", badge(checker_result))
+            card("Reference checker", badge(checker_result))
         with c3:
             agree = dfa_result == checker_result
-            card("Agreement", f'<span style="color:{ACCEPT if agree else REJECT}">{"✔ YES" if agree else "✘ NO"}</span>')
+            card("Agreement", f'<span style="color:{ACCEPT if agree else REJECT}">{"MATCH" if agree else "MISMATCH"}</span>')
 
         # step through the computation
         upto = len(w)
 
         if len(w) > 0:
-            upto = st.slider("Step through the computation", 0, len(w), len(w), key=f"{key}-step")
+            upto = st.slider("Step through the computation", 0, len(w), len(w), key=f"{key}-step-{w}")
 
         st.markdown(trace_chips(w, trace, upto), unsafe_allow_html=True)
 
@@ -295,13 +331,15 @@ def simulator_tab(key):
 
     with right:
 
+        st.markdown("#### Live state diagram")
         # live diagram with the path highlighted
         st.graphviz_chart(
             dfa_diagram(dfa, info["order"], info["layout"], trace, upto, info.get("positions")),
             width="stretch",
         )
-        st.caption("Blue path: transitions taken so far. Yellow: current state. Double circle: accepting state.")
+        st.caption("Blue path: transitions taken so far. Yellow: current state. Green double circle: accepting state. Red outline: dead state (when present).")
 
+    st.markdown("#### Execution details")
     # full step table
     with st.expander("Step-by-step table"):
 
@@ -348,7 +386,9 @@ def verification_tab():
         unsafe_allow_html=True,
     )
 
-    if not st.button("Run exhaustive verification", type="primary"):
+    if st.button("Run exhaustive verification", type="primary"):
+        st.session_state["verification_visible"] = True
+    if not st.session_state.get("verification_visible", False):
         return
 
     with st.spinner("Testing all strings..."):
@@ -470,7 +510,9 @@ def rejected_tab():
         unsafe_allow_html=True,
     )
 
-    if not st.button("Test the assumption on all strings", type="primary"):
+    if st.button("Test the assumption on all strings", type="primary"):
+        st.session_state["counterexamples_visible"] = True
+    if not st.session_state.get("counterexamples_visible", False):
         return
 
     with st.spinner("Comparing with the correct DFA..."):
@@ -502,18 +544,18 @@ def rejected_tab():
 
 # page layout
 st.markdown(
-    '<div class="hero"><h1>DockBot Computational Feasibility Audit</h1>'
-    '<p>COSC 421 Theory of Computation, Fall 2026 · DFA simulator and verification · '
+    '<div class="hero"><div class="eyebrow">COSC 421 / THEORY OF COMPUTATION</div><h1>DockBot</h1><div class="hero-sub">Computational Feasibility Audit</div>'
+    '<p>DFA simulation and formal verification · Fall 2026 · '
     'Yasmine El Hariri &amp; Rama Mohamad</p></div>',
     unsafe_allow_html=True,
 )
 
 tabs = st.tabs([
-    "📦 Investigation 1",
-    "🕘 Investigation 2",
-    "✅ Exhaustive verification",
-    "👥 Individual examples",
-    "⚠️ Rejected alternative",
+    "01  Inventory validation",
+    "02  Command history",
+    "03  Verification",
+    "04  Individual examples",
+    "05  Counterexamples",
 ])
 
 with tabs[0]:
