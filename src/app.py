@@ -124,7 +124,7 @@ st.markdown(f"""
 
 
 
-# DOCKBOT_UI_V2
+# DOCKBOT_UI_styling
 st.markdown("""
 <style>
 .stApp { background: #f5f7fb; color: #17263a; }
