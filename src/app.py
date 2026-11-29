@@ -59,7 +59,7 @@ INVESTIGATIONS = {
         "checker": history_checker,
         "meaning": INV2_MEANING,
         "order": ["A", "B", "C", "D", "E", "F", "G", "H"],
-        "examples": ["", "cc", "cpp", "pcdd", "cccp", "ppdc", "ccpdd"],
+        "examples": ["", "cc", "cpp", "pcdd", "cccpp", "ppdc", "ccpdd"],
         "layout": "LR",
         # fixed symmetric positions (x, y) so the 8-state diagram stays readable
         "positions": {
@@ -124,7 +124,7 @@ st.markdown(f"""
 
 
 
-# DOCKBOT_UI_styling
+# extra page styling
 st.markdown("""
 <style>
 .stApp { background: #f5f7fb; color: #17263a; }
@@ -462,7 +462,7 @@ def examples_tab():
     examples = [
         ("Rama Mohamad", "Investigation 1", inventory_dfa, INV1_MEANING, "ppppdddd",
          "Exceeding the maximum inventory capacity"),
-        ("Yasmine El Hariri", "Investigation 2", history_dfa, INV2_MEANING, "cccp",
+        ("Yasmine El Hariri", "Investigation 2", history_dfa, INV2_MEANING, "cccpp",
          "Several c's, but only the third symbol from the end decides"),
     ]
 
