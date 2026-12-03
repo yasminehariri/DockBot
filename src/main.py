@@ -1,4 +1,3 @@
-
 from investigation1 import inventory_dfa
 from investigation2 import history_dfa
 from verification import run_verification
@@ -72,7 +71,7 @@ def test_investigation2():
         ("ppdc", False),
         ("ccpdd", False),
         ("pdc", False),
-        ("cccp", True)
+        ("cccpp", True)
     ]
 
     test_examples(
@@ -113,7 +112,7 @@ def individual_examples():
     examples = [
         ("Rama Mohamad", "Investigation 1", inventory_dfa, "ppppdddd",
          "Exceeding the maximum inventory capacity"),
-        ("Yasmine El Hariri", "Investigation 2", history_dfa, "cccp",
+        ("Yasmine El Hariri", "Investigation 2", history_dfa, "cccpp",
          "Several c's, but only the third symbol from the end decides"),
     ]
 

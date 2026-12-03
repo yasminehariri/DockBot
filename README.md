@@ -18,6 +18,7 @@ Team: Yasmine El Hariri, Rama Mohamad
 | `src/verification.py` | Exhaustive verification over all strings of length 0 to 10, per-length counts, and a counting-formula check for Investigation 2 | 6.3 |
 | `src/rejected_alternative.py` | Tests the incorrect assumption "equal numbers of p and d is enough" and finds counterexamples | 6.5 |
 | `src/main.py` | Menu: example tests with state traces, custom inputs, exhaustive verification, individual examples, rejected alternative | 6.1 to 6.5 |
+| `src/app.py` | Optional visual interface (Streamlit) built on the same DFAs and checkers | 6.1 to 6.5 |
 | `results/verification_results.csv` | Summary of the exhaustive verification | 6.3 |
 | `results/disagreements.csv` | Every input where the DFA and checker disagree (empty if none) | 6.3 |
 
@@ -53,6 +54,22 @@ python rejected_alternative.py
 ```
 
 On some systems, use `python3` instead of `python`.
+
+**Additional visual interface:**
+
+The command-line program above needs nothing but Python. The visual interface additionally needs Streamlit, installed once:
+
+```
+python -m pip install streamlit
+```
+
+Then, from the `src` folder:
+
+```
+python -m streamlit run app.py
+```
+
+A browser tab opens with five tabs: Investigation 1 and 2 (enter an input, see the live DFA diagram with the path highlighted, and step through the computation), exhaustive verification, individual examples, and the rejected alternative.
 
 ## Expected results
 
