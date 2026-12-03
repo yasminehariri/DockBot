@@ -1,0 +1,41 @@
+.stApp {background:#f2f6f9;color:#152d40}
+[data-testid="stHeader"] {background:#f2f6f9}
+.block-container {max-width:1450px;padding:2rem 2.2rem 2rem}
+h1,h2,h3,h4 {letter-spacing:-.025em;color:#163249}
+.hero {background:#102a40;border:1px solid #29465d;border-radius:16px;padding:1.25rem 1.6rem;margin-bottom:.8rem;color:white;position:relative;overflow:hidden}
+.hero:after {content:"";position:absolute;right:-35px;top:-95px;width:270px;height:270px;border:1px solid #3e647b;border-radius:50%;box-shadow:0 0 0 35px #193a50,0 0 0 70px #163349;pointer-events:none}
+.hero h1 {color:white;font-size:2.1rem;margin:0;position:relative;z-index:1}
+.hero h1 span {font-weight:400;color:#a8c5d9;font-size:1.25rem;margin-left:.5rem}
+.hero p {color:#bdd0e0;margin:.3rem 0 0;position:relative;z-index:1}
+.eyebrow,.panel-label,.label {font-size:.68rem;letter-spacing:.12em;font-weight:750;color:#7794a8}
+.hero .eyebrow {color:#54d9c9}
+.rule {border-left:3px solid #167f81;background:#e4f1f2;padding:.65rem 1rem;border-radius:0 8px 8px 0;color:#204750;margin-bottom:.6rem}
+[data-testid="stRadio"] [role="radiogroup"] {gap:.45rem;flex-wrap:wrap}
+[data-testid="stRadio"] label {border:1px solid #d2dfe8;border-radius:8px;padding:.5rem .7rem;background:#fff;font-weight:600}
+[data-testid="stRadio"] label:has(input:checked) {background:#dff3f1;border-color:#258d88}
+.stButton button {border-radius:8px;font-weight:650;min-height:2.4rem}
+.stButton button[kind="primary"] {background:#137f7b;border-color:#137f7b;color:white}
+[data-testid="stTextInput"] input {font-family:Consolas,monospace;font-size:1.1rem;letter-spacing:.15em}
+.stage {background:#102a40;color:#e6f0f7;border:1px solid #2a475e;border-radius:15px;padding:1rem;box-shadow:0 8px 20px #122b4014}
+.stage-top {display:flex;justify-content:space-between;align-items:center;gap:.5rem;font:700 .68rem/1.4 sans-serif;letter-spacing:.09em;color:#a1b9ca}
+.badge {display:inline-block;border-radius:5px;padding:.25rem .55rem;font-size:.72rem;font-weight:750;letter-spacing:.04em}
+.ok {background:#d9f5e8;color:#126746}.no {background:#ffe0e4;color:#a62139}.running {background:#234961;color:#bfe7fa}
+.tape {display:flex;flex-wrap:wrap;gap:.35rem;margin:.9rem 0;padding:.65rem;background:#0b2031;border-radius:8px;max-height:130px;overflow:auto}
+.token {min-width:28px;height:32px;display:grid;place-items:center;font:700 1rem Consolas,monospace;border-radius:5px;border:1px solid #37556a}
+.token.pending {color:#b7cbd9;background:#19364c}.token.done {color:#8cdccc;background:#16483f;border-color:#277565}.token.active {color:#102a40;background:#f9ce78;border-color:#f9ce78}.token.bad {color:white;background:#a62139;border-color:#f06576}
+.stage-grid {display:grid;grid-template-columns: 1fr 1.25fr;gap:.8rem;align-items:stretch;min-height:200px}
+.bot-panel {display:flex;flex-direction:column;justify-content:center;align-items:center;border:1px dashed #35546a;border-radius:10px;background:radial-gradient(ellipse at center,#20465c,#102a40)}
+.robot {width:100%;max-width:205px;height:165px}.botbody {animation:bot-in .4s ease-out;transform-origin:center}
+.bot-label {font-size:.68rem;letter-spacing:.12em;color:#81d9cc;font-weight:700;padding-bottom:.5rem}
+.work-panel {background:#0b2031;border:1px solid #2c485e;border-radius:10px;padding:.75rem;display:flex;flex-direction:column;justify-content:center}
+.cargo-row,.history-row {display:flex;gap:.4rem;margin:.8rem 0}.cargo {flex:1;min-height:65px;display:grid;place-items:center;border:1px dashed #466379;border-radius:6px;color:#8da6b8;font-size:.65rem;font-weight:700}.cargo.loaded {border:1px solid #d4a350;background:linear-gradient(145deg,#e5b96f,#bc8740);color:#38270e;box-shadow:inset 0 0 0 4px #ffffff16;animation:arrive .28s ease-out}
+.history-cell {flex:1;text-align:center;background:#1c374b;border:1px solid #405e72;border-radius:6px;padding:.55rem .25rem}.history-cell small {display:block;font-size:.55rem;color:#aac1d0}.history-cell b {display:block;color:#fff;font:700 1.5rem Consolas,monospace}.history-cell.target {border-color:#e5b96f;background:#3a423d}
+.panel-note {font-size:.75rem;color:#a4bfce;line-height:1.4}.hazard {color:#ff97a1;font-size:.85rem;font-weight:700}
+.action-line {margin-top:.8rem;padding:.65rem .75rem;background:#19384e;border-radius:7px;border-left:3px solid #45d6c1;display:flex;flex-direction:column;gap:.2rem}.action-line span {font-size:.62rem;letter-spacing:.13em;color:#8db5c7}.action-line strong {font-size:.9rem;color:#f0f7fc}
+.stack-well {display:flex;flex-direction:column;justify-content:flex-end;gap:4px;min-height:130px;max-height:230px;overflow:auto;border:2px solid #466579;border-top:0;border-radius:0 0 8px 8px;padding:.5rem;margin:.6rem 0}.stack-item {background:#28546b;color:white;text-align:center;border-radius:5px;padding:.3rem;font:700 1.15rem Consolas,monospace;position:relative;flex-shrink:0}.stack-item.top {background:#39c5b5;color:#0b2b32;animation:arrive .35s ease-out}.stack-item.bottom {background:#526477;color:white}.stack-item small {position:absolute;right:.4rem;top:.5rem;font:700 .55rem sans-serif}
+.card {background:white;border:1px solid #d5e1e9;border-radius:10px;padding:.85rem;margin:.4rem 0}.card .label {color:#61778b}.value {font-size:1.2rem;font-weight:700;color:#17374e}
+.trace {display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:.6rem 0}.chip {padding:.25rem .55rem;border-radius:5px;background:#dceaff;color:#20477f;font-weight:650;font-family:Consolas,monospace}.chip.now {background:#f9ce78;color:#203040}.chip.dim {background:#e9eef3;color:#75889a}.arrow {font-size:.8rem;color:#637b90}
+[data-testid="stGraphVizChart"],[data-testid="stExpander"] {background:white;border:1px solid #d5e1e9;border-radius:10px;padding:.45rem}
+@keyframes arrive {from{transform:translateY(-8px);opacity:.4}to{transform:translateY(0);opacity:1}}@keyframes bot-in {from{transform:translateY(3px)}to{transform:translateY(0)}}
+@media(max-width:700px){.block-container{padding:1rem}.stage-grid{grid-template-columns:1fr}.hero h1 span{display:block;margin:0}.hero:after{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}

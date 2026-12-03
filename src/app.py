@@ -3,6 +3,9 @@
 # all automata and checkers are imported from the command-line program (no duplicated logic)
 
 import pandas as pd
+import html
+import time
+from pathlib import Path
 import streamlit as st
 
 from investigation1 import inventory_dfa
@@ -70,92 +73,8 @@ INVESTIGATIONS = {
 }
 
 
-# page theme: blue instead of Streamlit's default red (no extra config file needed)
-st._config.set_option("theme.base", "light")
-st._config.set_option("theme.primaryColor", ACCENT)
-
-# page style
-st.set_page_config(page_title="DockBot Verification", layout="wide")
-
-st.markdown(f"""
-<style>
-    .block-container {{ padding-top: 2rem; max-width: 1250px; }}
-    h1, h2, h3 {{ letter-spacing: -0.01em; }}
-
-    .hero {{
-        padding: 1.6rem 1.8rem; border-radius: 16px; margin-bottom: 1.2rem;
-        background: linear-gradient(135deg, #1c2a6b 0%, {ACCENT} 100%); color: white;
-    }}
-    .hero h1 {{ color: white; margin: 0; font-size: 2rem; }}
-    .hero p {{ color: #dbe4ff; margin: 0.35rem 0 0 0; font-size: 1rem; }}
-
-    .card {{
-        border: 1px solid #e9ecef; border-radius: 14px; padding: 1rem 1.2rem;
-        background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 0.8rem;
-    }}
-    .label {{ font-size: 0.78rem; color: #868e96; text-transform: uppercase; letter-spacing: 0.06em; }}
-    .value {{ font-size: 1.35rem; font-weight: 700; margin-top: 0.15rem; }}
-
-    .badge {{
-        display: inline-block; padding: 0.25rem 0.8rem; border-radius: 999px;
-        font-weight: 700; font-size: 0.95rem; color: white;
-    }}
-    .ok {{ background: {ACCEPT}; }}
-    .no {{ background: {REJECT}; }}
-
-    .rule {{
-        border-left: 4px solid {ACCENT}; background: #f1f3ff; padding: 0.7rem 1rem;
-        border-radius: 0 10px 10px 0; margin-bottom: 1rem; color: #343a40;
-    }}
-
-    .trace {{ display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin: 0.4rem 0 0.8rem 0; }}
-    .chip {{
-        padding: 0.3rem 0.7rem; border-radius: 10px; background: {VISITED};
-        font-family: ui-monospace, Consolas, monospace; font-weight: 600; color: #1c2a6b;
-    }}
-    .chip.now {{ background: {CURRENT}; color: #212529; box-shadow: 0 0 0 2px #f08c00 inset; }}
-    .chip.dim {{ background: #f1f3f5; color: #adb5bd; }}
-    .arrow {{ color: #868e96; font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; }}
-    .arrow b {{ color: {ACCENT}; }}
-
-    .stTabs [data-baseweb="tab"] {{ font-weight: 600; }}
-</style>
-""", unsafe_allow_html=True)
-
-
-
-# DOCKBOT_UI_V2
-st.markdown("""
-<style>
-.stApp { background: #f5f7fb; color: #17263a; }
-[data-testid="stHeader"] { background: #f5f7fb; }
-.block-container { max-width: 1440px; padding: 2.8rem 2.2rem 2rem; }
-h1,h2,h3,h4 { color: #17263a; letter-spacing: -0.025em; }
-.hero { background: #101f35; border-radius: 12px; padding: 1.35rem 1.65rem; margin-bottom: 1rem; border: 1px solid #243a55; }
-.hero .eyebrow { color: #9eb9d8; font-size: .69rem; letter-spacing: .13em; font-weight: 700; margin-bottom: .35rem; }
-.hero h1 { color: #fff; font-size: 2.25rem; line-height: 1.08; }
-.hero-sub { font-size: 1.05rem; color: #e0e9f4; margin-top: .3rem; }
-.hero p { color: #b3c6dc; font-size: .83rem; margin-top: .55rem; }
-.card { border: 1px solid #dce4ef; border-radius: 10px; padding: .85rem .95rem; box-shadow: none; min-height: 82px; }
-.label { color: #56677d; font-size: .68rem; font-weight: 650; letter-spacing: .07em; }
-.value { color: #17263a; font-size: 1.15rem; }
-.badge { font-size: .76rem; padding: .28rem .55rem; border-radius: 5px; letter-spacing: .035em; }
-.ok { background: #e5f4ed; color: #13795b; }
-.no { background: #fcebef; color: #b42336; }
-.rule { background: #eaf0fa; border-left: 3px solid #2456ad; color: #243a55; border-radius: 0 7px 7px 0; padding: .8rem 1rem; }
-.chip { background: #dceaff; color: #20477f; border-radius: 5px; }
-.chip.dim { background: #edf1f6; color: #64748b; }
-.stTabs [data-baseweb="tab-list"] { gap: .7rem; border-bottom: 1px solid #dce4ef; }
-.stTabs [data-baseweb="tab"] { font-size: .86rem; font-weight: 600; padding: .5rem .6rem; }
-.stButton button { border-radius: 7px; min-height: 2.35rem; font-weight: 600; }
-.stButton button[kind="secondary"] { background: #fff; border-color: #dce4ef; color: #243a55; }
-[data-testid="stTextInput"] input { font-family: Consolas, monospace; }
-[data-testid="stGraphVizChart"] { background: #fff; border: 1px solid #dce4ef; border-radius: 10px; padding: .75rem; }
-[data-testid="stExpander"] { background: #fff; border-radius: 8px; }
-[data-testid="stDataFrame"] { border-radius: 8px; }
-@media (max-width: 700px) { .block-container { padding: 1rem; } .hero { padding: 1rem; } }
-</style>
-""", unsafe_allow_html=True)
+st.set_page_config(page_title="DockBot | Control room", layout="wide")
+st.markdown("<style>" + Path(__file__).with_name("dockbot.css").read_text(encoding="utf-8") + "</style>", unsafe_allow_html=True)
 
 def show_word(w):
 
@@ -261,111 +180,184 @@ def dfa_diagram(dfa, order, layout, trace, upto, positions=None):
     return "\n".join(dot)
 
 
-def simulator_tab(key):
 
+def robot(action, failed=False):
+    color = "#ef6571" if failed else "#35d6c4"
+    return f'''<svg class="robot" viewBox="0 0 240 190" role="img" aria-label="DockBot robot">
+    <ellipse cx="120" cy="173" rx="77" ry="9" fill="#132b40"/>
+    <g class="botbody"><path d="M120 38 V17" stroke="#8ea8bd" stroke-width="5"/><circle cx="120" cy="15" r="6" fill="{color}"/>
+    <rect x="58" y="37" width="124" height="72" rx="23" fill="#dce7ef" stroke="#8ea8bd" stroke-width="3"/>
+    <rect x="69" y="49" width="102" height="47" rx="14" fill="#102b40"/>
+    <rect x="85" y="62" width="14" height="14" rx="5" fill="{color}"/><rect x="141" y="62" width="14" height="14" rx="5" fill="{color}"/>
+    <path d="M109 82 Q120 88 131 82" fill="none" stroke="{color}" stroke-width="3"/>
+    <rect x="83" y="109" width="74" height="44" rx="12" fill="#91aabd"/><rect x="99" y="117" width="42" height="22" rx="5" fill="#102b40"/>
+    <circle cx="120" cy="128" r="5" fill="{color}"/>
+    <path d="M83 119 L59 127 L43 107 M157 119 L181 127 L197 107" fill="none" stroke="#91aabd" stroke-width="10" stroke-linecap="round"/>
+    <rect x="88" y="151" width="26" height="18" rx="6" fill="#425e77"/><rect x="126" y="151" width="26" height="18" rx="6" fill="#425e77"/></g></svg>'''
+
+
+def command_tape(word, consumed, error_at=None):
+    cells = []
+    for i, char in enumerate(word):
+        cls = "bad" if i == error_at else "active" if i == consumed else "done" if i < consumed else "pending"
+        cells.append(f'<span class="token {cls}">{html.escape(char)}</span>')
+    return '<div class="tape">' + (''.join(cells) or '<span class="token pending">ε</span>') + '</div>'
+
+
+def controls(key, examples, default, allowed, alphabet_label):
+    input_key = key + "-word"
+    step_key = key + "-cursor"
+    if input_key not in st.session_state:
+        st.session_state[input_key] = default
+    if step_key not in st.session_state:
+        st.session_state[step_key] = 0
+    def reset():
+        st.session_state[step_key] = 0
+    def example(w):
+        st.session_state[input_key] = w
+        reset()
+    cols = st.columns(len(examples))
+    for i, w in enumerate(examples):
+        cols[i].button(show_word(w), key=f"{key}-example-{i}", on_click=example, args=(w,), width="stretch")
+    word = st.text_input("Command sequence", key=input_key, on_change=reset, max_chars=80)
+    if any(c not in allowed for c in word):
+        st.error(f"Allowed symbols: {alphabet_label}.")
+        return None
+    return word
+
+
+def player(key, last, draw):
+    cursor = key + "-cursor"
+    st.session_state[cursor] = min(st.session_state.get(cursor, 0), last)
+    def move(delta):
+        st.session_state[cursor] = max(0, min(last, st.session_state[cursor] + delta))
+    def reset():
+        st.session_state[cursor] = 0
+    a,b,c,d,e = st.columns([1,1,1,1.4,2])
+    a.button("Reset", key=key+"-reset", on_click=reset, width="stretch")
+    b.button("Previous", key=key+"-prev", on_click=move, args=(-1,), disabled=st.session_state[cursor]==0, width="stretch")
+    c.button("Next step", key=key+"-next", on_click=move, args=(1,), disabled=st.session_state[cursor]==last, width="stretch")
+    play = d.button("Auto play", key=key+"-play", type="primary", disabled=last==0, width="stretch")
+    speed = e.selectbox("Playback delay", [0.3,0.65,1.0], index=1, key=key+"-speed", format_func=lambda x: f"{x:g} s / step", label_visibility="collapsed")
+    frame = st.empty()
+    if play:
+        start = st.session_state[cursor] if st.session_state[cursor] < last else 0
+        for i in range(start, last+1):
+            st.session_state[cursor] = i
+            with frame.container():
+                draw(i)
+            if i < last:
+                time.sleep(speed)
+    else:
+        with frame.container():
+            draw(st.session_state[cursor])
+    if play:
+        st.rerun()
+
+
+def status_html(finished, accepted):
+    return badge(accepted) if finished else '<span class="badge running">IN PROGRESS</span>'
+
+
+def stage(word, consumed, state, action, visual, finished, accepted, failed=False, error_at=None):
+    st.markdown(f'''<div class="stage">
+      <div class="stage-top"><span>LIVE EXECUTION / STEP {consumed:02d} OF {len(word):02d}</span>{status_html(finished, accepted)}</div>
+      {command_tape(word, consumed, error_at)}
+      <div class="stage-grid"><div class="bot-panel">{robot(action,failed)}<div class="bot-label">DOCKBOT / {html.escape(state)}</div></div>
+      <div class="work-panel">{visual}</div></div>
+      <div class="action-line"><span>BOT ACTION</span><strong>{html.escape(action)}</strong></div>
+    </div>''', unsafe_allow_html=True)
+    st.progress(consumed / len(word) if word else 1.0 if finished else 0.0)
+
+
+def simulator_tab(key):
     info = INVESTIGATIONS[key]
     dfa = info["dfa"]
-    input_key = f"{key}-input"
+    st.subheader(info["title"])
+    st.markdown(f'<div class="rule">{info["rule"]}</div>', unsafe_allow_html=True)
+    st.caption("p = pick up  ·  d = drop  ·  c = scan")
+    word = controls(key, info["examples"], "ppcdd" if key=="inv1" else "pcdd", ALPHABET, "p, d, c")
+    if word is None:
+        return
+    accepted, trace = dfa.run(word)
+    def draw(i):
+        state = trace[i]
+        char = word[i-1] if i else None
+        failed = state == "qD"
+        if key == "inv1":
+            count = int(state[1]) if not failed else None
+            slots = ''.join(f'<div class="cargo {"loaded" if count is not None and n < count else ""}">{"ITEM" if count is not None and n < count else "EMPTY"}</div>' for n in range(3))
+            visual = f'<div class="panel-label">CARGO BAY / CAPACITY 3</div><div class="cargo-row">{slots if not failed else "<div class=hazard>Invalid inventory state</div>"}</div><div class="panel-note">{info["meaning"][state]}</div>'
+            action = "Ready to receive commands" if not i else ("Remain in dead state" if trace[i-1]=="qD" else "Invalid drop or capacity exceeded" if failed else {"p":"Pick up one item", "d":"Drop one item", "c":"Scan; inventory unchanged"}[char])
+        else:
+            history = list(word[:i][-3:]); history = ["·"]*(3-len(history))+history
+            visual = '<div class="panel-label">ROLLING COMMAND HISTORY</div><div class="history-row">' + ''.join(f'<div class="history-cell {"target" if j==0 else ""}"><small>{["3RD LAST","2ND LAST","LAST"][j]}</small><b>{x}</b></div>' for j,x in enumerate(history)) + '</div><div class="panel-note">Third position must contain c when input ends.</div>'
+            action = "Initialize empty history" if not i else f"Read {char}; shift the history and append the new command"
+        left,right=st.columns([1.1,1],gap="medium")
+        with left:
+            stage(word,i,state,action,visual,i==len(word),accepted,failed)
+        with right:
+            st.markdown("**Live state diagram**")
+            st.graphviz_chart(dfa_diagram(dfa,info["order"],info["layout"],trace,i,info.get("positions")),width="stretch")
+            st.caption("Yellow: current state. Blue: traversed transitions. Double circle: accepting state.")
+            st.markdown(trace_chips(word,trace[:i+1],i),unsafe_allow_html=True)
+        if i==len(word):
+            if accepted: st.success(f"Accepted: finished in {state}.")
+            else: st.error(f"Rejected: finished in {state}, which is not accepting.")
+            st.caption(f"Independent checker: {'ACCEPT' if info['checker'](word) else 'REJECT'} · {'MATCH' if accepted==info['checker'](word) else 'MISMATCH'}")
+    player(key,len(word),draw)
+    with st.expander("Execution trace and transition table"):
+        i=st.session_state[key+"-cursor"]
+        st.dataframe(pd.DataFrame([[0,"—","—",trace[0],info["meaning"][trace[0]]]]+[[j,word[j-1],trace[j-1],trace[j],info["meaning"][trace[j]]] for j in range(1,i+1)],columns=["Step","Read","From","To","Meaning"]),hide_index=True,width="stretch")
+        st.dataframe(pd.DataFrame([[s]+[dfa.delta[s][a] for a in "pdc"] for s in info["order"]],columns=["State","p","d","c"]),hide_index=True,width="stretch")
 
-    st.markdown(f'<div class="rule"><b>{info["title"]}.</b> {info["rule"]}</div>', unsafe_allow_html=True)
 
-    left, right = st.columns([5, 7], gap="medium")
+def pda_trace(word):
+    # bottom marker is pushed by the initial epsilon transition.
+    stack=["$"]
+    frames=[dict(state="q0",stack=[],action="Ready; stack is empty",read="—",consumed=0,error=None), dict(state="q1",stack=stack.copy(),action="Initialize stack with $ (ε transition)",read="ε",consumed=0,error=None)]
+    for i,char in enumerate(word):
+        if char in "([":
+            stack.append(char); action=f"PUSH {char} onto the stack"
+        elif stack[-1]=={")":"(", "]":"["}.get(char):
+            action=f"POP {stack.pop()} — matches {char}"
+        else:
+            frames.append(dict(state="q1",stack=stack.copy(),action=f"No valid transition for {char} with top {stack[-1]}",read=char,consumed=i,error=i))
+            return False,frames
+        frames.append(dict(state="q1",stack=stack.copy(),action=action,read=char,consumed=i+1,error=None))
+    if stack==["$"]:
+        frames.append(dict(state="qf",stack=[],action="POP $ by ε transition; accept",read="ε",consumed=len(word),error=None))
+        return True,frames
+    frames.append(dict(state="q1",stack=stack.copy(),action="Input ended with unmatched opening brackets; reject",read="ε",consumed=len(word),error=None))
+    return False,frames
 
-    with left:
 
-        st.markdown("#### Command sequence")
-        # quick example buttons
-        st.markdown('<div class="label">Try an example</div>', unsafe_allow_html=True)
-        buttons = st.columns(4)
-
-        for i, example in enumerate(info["examples"]):
-            if buttons[i % 4].button(show_word(example), key=f"{key}-ex-{i}", width="stretch"):
-                st.session_state[input_key] = example
-
-        # input box (empty means ε)
-        w = st.text_input(
-            "Command log over {p, d, c}",
-            key=input_key,
-            placeholder="e.g. ppcdd   (leave empty for ε)",
-        ).strip()
-
-        # reject symbols outside the alphabet
-        if any(symbol not in ALPHABET for symbol in w):
-            st.error("Only the symbols p, d and c are allowed.")
-            return
-
-        dfa_result, trace = dfa.run(w)
-        checker_result = info["checker"](w)
-
-        # verdict cards
-        c1, c2, c3 = st.columns(3)
-        with c1:
-            card("DFA", badge(dfa_result))
-        with c2:
-            card("Reference checker", badge(checker_result))
-        with c3:
-            agree = dfa_result == checker_result
-            card("Agreement", f'<span style="color:{ACCEPT if agree else REJECT}">{"MATCH" if agree else "MISMATCH"}</span>')
-
-        # step through the computation
-        upto = len(w)
-
-        if len(w) > 0:
-            upto = st.slider("Step through the computation", 0, len(w), len(w), key=f"{key}-step-{w}")
-
-        st.markdown(trace_chips(w, trace, upto), unsafe_allow_html=True)
-
-        state = trace[upto]
-        read = f"after reading <code>{show_word(w[:upto])}</code>"
-        st.markdown(
-            f"**{state}**: {info['meaning'][state]} &nbsp;<span style='color:#868e96'>({read})</span>",
-            unsafe_allow_html=True,
-        )
-
-        if upto == len(w):
-            verdict = "accepting" if dfa_result else "not accepting"
-            st.markdown(
-                f"Input <code>{show_word(w)}</code> ends in **{trace[-1]}**, which is {verdict}.",
-                unsafe_allow_html=True,
-            )
-
-    with right:
-
-        st.markdown("#### Live state diagram")
-        # live diagram with the path highlighted
-        st.graphviz_chart(
-            dfa_diagram(dfa, info["order"], info["layout"], trace, upto, info.get("positions")),
-            width="stretch",
-        )
-        st.caption("Blue path: transitions taken so far. Yellow: current state. Green double circle: accepting state. Red outline: dead state (when present).")
-
-    st.markdown("#### Execution details")
-    # full step table
-    with st.expander("Step-by-step table"):
-
-        steps = [[0, "–", "–", trace[0], info["meaning"][trace[0]]]]
-
-        for i, symbol in enumerate(w):
-            steps.append([i + 1, symbol, trace[i], trace[i + 1], info["meaning"][trace[i + 1]]])
-
-        st.dataframe(
-            pd.DataFrame(steps, columns=["Step", "Read", "From", "To", "Meaning of new state"]),
-            hide_index=True,
-            width="stretch",
-        )
-
-    # transition table as in the report
-    with st.expander("Transition table"):
-
-        rows = []
-
-        for s in info["order"]:
-            name = ("→ " if s == dfa.q0 else "") + ("* " if s in dfa.F else "") + s
-            rows.append([name] + [dfa.delta[s][a] for a in ["p", "d", "c"]])
-
-        st.dataframe(pd.DataFrame(rows, columns=["State", "p", "d", "c"]), hide_index=True, width="stretch")
-        st.caption("→ initial state, * accepting state")
-
+def pda_tab():
+    st.subheader("Balanced delimiter validation")
+    st.markdown('<div class="rule">A closing bracket must match the most recent unmatched opening bracket. Accept only when all brackets are matched.</div>',unsafe_allow_html=True)
+    word=controls("pda",["", "()", "([()])", "([)]", "(()", "]"],"([()])",set("()[]"),"( ) [ ]")
+    if word is None: return
+    accepted,frames=pda_trace(word)
+    def draw(i):
+        f=frames[i]; stack=f["stack"]; finished=i==len(frames)-1
+        cells=''.join(f'<div class="stack-item {"top" if j==0 else ""} {"bottom" if x=="$" else ""}">{html.escape(x)} <small>{"TOP" if j==0 else ""}</small></div>' for j,x in enumerate(reversed(stack)))
+        visual=f'<div class="panel-label">LIFO STACK / DEPTH {max(0,len(stack)-1)}</div><div class="stack-well">{cells or "<span class=panel-note>EMPTY STACK</span>"}</div><div class="panel-note">Top is the next symbol to be popped.</div>'
+        left,right=st.columns([1.2,1],gap="medium")
+        with left: stage(word,f["consumed"],f["state"],f["action"],visual,finished,accepted,finished and not accepted,f["error"])
+        with right:
+            st.markdown("**PDA state diagram**")
+            dot='''digraph {rankdir=LR; node[shape=circle,style=filled,fillcolor=white]; start[shape=point]; start->q0; q0->q1[label="ε, ε → $"]; q1->q1[label="(, ε → (\\n[, ε → [\\n), ( → ε\\n], [ → ε"]; q1->qf[label="ε, $ → ε"]; qf[shape=doublecircle]; ''' + f'{f["state"]}[fillcolor="#ffd43b"];}}'
+            st.graphviz_chart(dot,width="stretch")
+            st.caption("The final ε transition is taken only after all input has been consumed. A missing transition rejects the input.")
+            st.metric("Current stack top",stack[-1] if stack else "Empty")
+            st.metric("Last symbol read",f["read"])
+        if finished:
+            (st.success if accepted else st.error)("Accepted: all delimiters matched." if accepted else "Rejected: mismatched or unmatched delimiters.")
+    player("pda",len(frames)-1,draw)
+    with st.expander("PDA execution trace and transition rules"):
+        i=st.session_state["pda-cursor"]
+        st.dataframe(pd.DataFrame([dict(Step=j,Read=f["read"],State=f["state"],Stack=" ".join(f["stack"]) or "ε",Action=f["action"]) for j,f in enumerate(frames[:i+1])]),hide_index=True,width="stretch")
+        st.dataframe(pd.DataFrame([["q0","ε","ε","q1","$"],["q1","(","ε","q1","("],["q1","[","ε","q1","["],["q1",")","(","q1","ε"],["q1","]","[","q1","ε"],["q1","ε","$","qf","ε"]],columns=["From","Read","Pop","To","Push"]),hide_index=True,width="stretch")
 
 @st.cache_data
 def run_exhaustive():
@@ -542,33 +534,14 @@ def rejected_tab():
         )
 
 
-# page layout
-st.markdown(
-    '<div class="hero"><div class="eyebrow">COSC 421 / THEORY OF COMPUTATION</div><h1>DockBot</h1><div class="hero-sub">Computational Feasibility Audit</div>'
-    '<p>DFA simulation and formal verification · Fall 2026 · '
-    'Yasmine El Hariri &amp; Rama Mohamad</p></div>',
-    unsafe_allow_html=True,
-)
 
-tabs = st.tabs([
-    "01  Inventory validation",
-    "02  Command history",
-    "03  Verification",
-    "04  Individual examples",
-    "05  Counterexamples",
-])
-
-with tabs[0]:
-    simulator_tab("inv1")
-
-with tabs[1]:
-    simulator_tab("inv2")
-
-with tabs[2]:
-    verification_tab()
-
-with tabs[3]:
-    examples_tab()
-
-with tabs[4]:
-    rejected_tab()
+st.markdown('<div class="hero"><div class="eyebrow">COSC 421 / THEORY OF COMPUTATION</div><h1>DockBot <span>Control room</span></h1><p>Computational feasibility audit · Interactive automata laboratory</p></div>',unsafe_allow_html=True)
+# Horizontal navigation renders only the active investigation, so playback cannot run in a hidden panel.
+labels=["01 Inventory DFA","02 History DFA","03 Stack PDA","04 Verification","05 Team examples","06 Counterexamples"]
+page=st.radio("Investigation",labels,horizontal=True,label_visibility="collapsed",key="navigation")
+if page==labels[0]: simulator_tab("inv1")
+elif page==labels[1]: simulator_tab("inv2")
+elif page==labels[2]: pda_tab()
+elif page==labels[3]: verification_tab()
+elif page==labels[4]: examples_tab()
+else: rejected_tab()
