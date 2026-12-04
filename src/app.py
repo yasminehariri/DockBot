@@ -62,7 +62,7 @@ INVESTIGATIONS = {
         "checker": history_checker,
         "meaning": INV2_MEANING,
         "order": ["A", "B", "C", "D", "E", "F", "G", "H"],
-        "examples": ["", "cc", "cpp", "pcdd", "cccp", "ppdc", "ccpdd"],
+        "examples": ["", "cc", "cpp", "pcdd", "cccpp", "ppdc", "ccpdd"],
         "layout": "LR",
         # fixed symmetric positions (x, y) so the 8-state diagram stays readable
         "positions": {
@@ -326,7 +326,7 @@ def pda_trace(word):
             return False,frames
         frames.append(dict(state="q1",stack=stack.copy(),action=action,read=char,consumed=i+1,error=None))
     if stack==["$"]:
-        frames.append(dict(state="qf",stack=[],action="POP $ by ε transition; accept",read="ε",consumed=len(word),error=None))
+        frames.append(dict(state="q2",stack=[],action="POP $ by ε transition; accept",read="ε",consumed=len(word),error=None))
         return True,frames
     frames.append(dict(state="q1",stack=stack.copy(),action="Input ended with unmatched opening brackets; reject",read="ε",consumed=len(word),error=None))
     return False,frames
@@ -346,7 +346,7 @@ def pda_tab():
         with left: stage(word,f["consumed"],f["state"],f["action"],visual,finished,accepted,finished and not accepted,f["error"])
         with right:
             st.markdown("**PDA state diagram**")
-            dot='''digraph {rankdir=LR; node[shape=circle,style=filled,fillcolor=white]; start[shape=point]; start->q0; q0->q1[label="ε, ε → $"]; q1->q1[label="(, ε → (\\n[, ε → [\\n), ( → ε\\n], [ → ε"]; q1->qf[label="ε, $ → ε"]; qf[shape=doublecircle]; ''' + f'{f["state"]}[fillcolor="#ffd43b"];}}'
+            dot='''digraph {rankdir=LR; node[shape=circle,style=filled,fillcolor=white]; start[shape=point]; start->q0; q0->q1[label="ε, ε → $"]; q1->q1[label="(, ε → (\\n[, ε → [\\n), ( → ε\\n], [ → ε"]; q1->q2[label="ε, $ → ε"]; q2[shape=doublecircle]; ''' + f'{f["state"]}[fillcolor="#ffd43b"];}}'
             st.graphviz_chart(dot,width="stretch")
             st.caption("The final ε transition is taken only after all input has been consumed. A missing transition rejects the input.")
             st.metric("Current stack top",stack[-1] if stack else "Empty")
@@ -357,7 +357,7 @@ def pda_tab():
     with st.expander("PDA execution trace and transition rules"):
         i=st.session_state["pda-cursor"]
         st.dataframe(pd.DataFrame([dict(Step=j,Read=f["read"],State=f["state"],Stack=" ".join(f["stack"]) or "ε",Action=f["action"]) for j,f in enumerate(frames[:i+1])]),hide_index=True,width="stretch")
-        st.dataframe(pd.DataFrame([["q0","ε","ε","q1","$"],["q1","(","ε","q1","("],["q1","[","ε","q1","["],["q1",")","(","q1","ε"],["q1","]","[","q1","ε"],["q1","ε","$","qf","ε"]],columns=["From","Read","Pop","To","Push"]),hide_index=True,width="stretch")
+        st.dataframe(pd.DataFrame([["q0","ε","ε","q1","$"],["q1","(","ε","q1","("],["q1","[","ε","q1","["],["q1",")","(","q1","ε"],["q1","]","[","q1","ε"],["q1","ε","$","q2","ε"]],columns=["From","Read","Pop","To","Push"]),hide_index=True,width="stretch")
 
 @st.cache_data
 def run_exhaustive():
@@ -454,7 +454,7 @@ def examples_tab():
     examples = [
         ("Rama Mohamad", "Investigation 1", inventory_dfa, INV1_MEANING, "ppppdddd",
          "Exceeding the maximum inventory capacity"),
-        ("Yasmine El Hariri", "Investigation 2", history_dfa, INV2_MEANING, "cccp",
+        ("Yasmine El Hariri", "Investigation 2", history_dfa, INV2_MEANING, "cccpp",
          "Several c's, but only the third symbol from the end decides"),
     ]
 
