@@ -181,19 +181,75 @@ def dfa_diagram(dfa, order, layout, trace, upto, positions=None):
 
 
 
-def robot(action, failed=False):
+CRATE_H = 17      # height of one crate in the drawing
+TRAY_Y = 150      # crates are stacked upward from the robot's tray
+MAX_SHOWN = 5     # taller stacks show a "+n" label instead
+
+
+def crate_svg(x, y, label="", cls="", style=""):
+    # one crate (optionally with a label such as "(" or "[")
+    if label:
+        # labelled crate (PDA stack symbol): plain face so the symbol is easy to read
+        face = f'<text x="{x + 21}" y="{y + 13}" text-anchor="middle" font-size="14" font-weight="800" fill="#3b2508" font-family="Consolas, monospace">{html.escape(label)}</text>'
+    else:
+        face = f'<path d="M{x + 3} {y + 3} L{x + 39} {y + CRATE_H - 4} M{x + 39} {y + 3} L{x + 3} {y + CRATE_H - 4}" stroke="#b0803a" stroke-width="1.1"/>'
+    return (f'<g class="crate {cls}" style="{style}">'
+            f'<rect x="{x}" y="{y}" width="42" height="{CRATE_H - 1}" rx="2.5" fill="#e3b86e" stroke="#8a5f22" stroke-width="1.6"/>{face}</g>')
+
+
+def robot(state_label, failed=False, move=None, crates=None, leaving=None, mood=None, dur=0.8):
+    # move: "p" a crate is added, "d" the top crate is set down, "c" look around,
+    #       "overflow" the stack topples, "fail" invalid move (shake)
+    # crates: labels of the crates held after this step (bottom first); None hides the tray
+    # leaving: label of the crate being set down (for "d")
+    # mood: "happy" or "sad" on the last step
     color = "#ef6571" if failed else "#35d6c4"
-    return f'''<svg class="robot" viewBox="0 0 240 190" role="img" aria-label="DockBot robot">
-    <ellipse cx="120" cy="173" rx="77" ry="9" fill="#132b40"/>
-    <g class="botbody"><path d="M120 38 V17" stroke="#8ea8bd" stroke-width="5"/><circle cx="120" cy="15" r="6" fill="{color}"/>
-    <rect x="58" y="37" width="124" height="72" rx="23" fill="#dce7ef" stroke="#8ea8bd" stroke-width="3"/>
-    <rect x="69" y="49" width="102" height="47" rx="14" fill="#102b40"/>
-    <rect x="85" y="62" width="14" height="14" rx="5" fill="{color}"/><rect x="141" y="62" width="14" height="14" rx="5" fill="{color}"/>
-    <path d="M109 82 Q120 88 131 82" fill="none" stroke="{color}" stroke-width="3"/>
-    <rect x="83" y="109" width="74" height="44" rx="12" fill="#91aabd"/><rect x="99" y="117" width="42" height="22" rx="5" fill="#102b40"/>
-    <circle cx="120" cy="128" r="5" fill="{color}"/>
-    <path d="M83 119 L59 127 L43 107 M157 119 L181 127 L197 107" fill="none" stroke="#91aabd" stroke-width="10" stroke-linecap="round"/>
-    <rect x="88" y="151" width="26" height="18" rx="6" fill="#425e77"/><rect x="126" y="151" width="26" height="18" rx="6" fill="#425e77"/></g></svg>'''
+    classes = " ".join(c for c in [f"act-{move}" if move else "", f"mood-{mood}" if mood else ""] if c)
+    mouth = "M108 86 Q120 79 132 86" if mood == "sad" or failed else "M107 81 Q120 92 133 81" if mood == "happy" else "M109 82 Q120 88 131 82"
+
+    # held crates, stacked on the tray
+    pile = ""
+    if crates is not None:
+        shown = crates[-MAX_SHOWN:]
+        for n, label in enumerate(shown):
+            y = TRAY_Y - CRATE_H * (n + 1)
+            is_new = move == "p" and n == len(shown) - 1
+            side = -1 if n % 2 == 0 else 1
+            style = f"--dy:{TRAY_Y + 8 - y}px;--sx:{side * (62 + 18 * n)}px;--rot:{side * 180}deg"
+            pile += crate_svg(99, y, label, "new" if is_new else "held", style)
+        if len(crates) > MAX_SHOWN:
+            pile += f'<text x="146" y="{TRAY_Y - CRATE_H * MAX_SHOWN + 8}" font-size="11" fill="#bdd0e0">+{len(crates) - MAX_SHOWN}</text>'
+
+    # crate being set down on the floor
+    if move == "d" and leaving is not None:
+        y = TRAY_Y - CRATE_H * (min(len(crates or []), MAX_SHOWN - 1) + 1)
+        pile += crate_svg(99, y, leaving, "leaving", f"--dy:{TRAY_Y + 8 - y}px")
+
+    # extra crate that does not fit (capacity exceeded)
+    if move == "overflow":
+        y = TRAY_Y - CRATE_H * (len(crates or []) + 1)
+        pile += crate_svg(99, y, "", "new", f"--dy:{TRAY_Y + 8 - y}px;--sx:96px;--rot:180deg")
+
+    tray = '<rect x="94" y="150" width="52" height="5" rx="2" fill="#5f7d94"/>' if crates is not None else ""
+
+    return f'''<svg class="robot {classes}" style="--dur:{dur:.2f}s" viewBox="0 0 240 190" role="img" aria-label="DockBot robot">
+    <ellipse cx="120" cy="175" rx="85" ry="9" fill="#132b40"/>
+    <path class="beam" d="M120 72 L236 36 L236 108 Z" fill="{color}" opacity="0"/>
+    <g class="botbody"><g class="idle">
+      <path d="M120 38 V17" stroke="#8ea8bd" stroke-width="5"/><circle class="antenna" cx="120" cy="15" r="6" fill="{color}"/>
+      <g class="head">
+        <rect x="58" y="37" width="124" height="72" rx="23" fill="#dce7ef" stroke="#8ea8bd" stroke-width="3"/>
+        <rect x="69" y="49" width="102" height="47" rx="14" fill="#102b40"/>
+        <g class="eyes"><rect x="85" y="62" width="14" height="14" rx="5" fill="{color}"/><rect x="141" y="62" width="14" height="14" rx="5" fill="{color}"/></g>
+        <path d="{mouth}" fill="none" stroke="{color}" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <rect x="83" y="109" width="74" height="44" rx="12" fill="#91aabd"/>
+      <path class="arm arm-l" d="M84 122 L66 136 L92 146" fill="none" stroke="#91aabd" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path class="arm arm-r" d="M156 122 L174 136 L148 146" fill="none" stroke="#91aabd" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="88" y="153" width="26" height="16" rx="6" fill="#425e77"/><rect x="126" y="153" width="26" height="16" rx="6" fill="#425e77"/>
+      {tray}
+      <g class="pile">{pile}</g>
+    </g></g></svg>'''
 
 
 def command_tape(word, consumed, error_at=None):
@@ -259,15 +315,59 @@ def status_html(finished, accepted):
     return badge(accepted) if finished else '<span class="badge running">IN PROGRESS</span>'
 
 
-def stage(word, consumed, state, action, visual, finished, accepted, failed=False, error_at=None):
+def stage(word, consumed, state, action, visual, finished, accepted, failed=False, error_at=None, bot=None):
     st.markdown(f'''<div class="stage">
       <div class="stage-top"><span>LIVE EXECUTION / STEP {consumed:02d} OF {len(word):02d}</span>{status_html(finished, accepted)}</div>
       {command_tape(word, consumed, error_at)}
-      <div class="stage-grid"><div class="bot-panel">{robot(action,failed)}<div class="bot-label">DOCKBOT / {html.escape(state)}</div></div>
+      <div class="stage-grid"><div class="bot-panel">{robot(state,failed,**(bot or {}))}<div class="bot-label">DOCKBOT / {html.escape(state)}</div></div>
       <div class="work-panel">{visual}</div></div>
       <div class="action-line"><span>BOT ACTION</span><strong>{html.escape(action)}</strong></div>
     </div>''', unsafe_allow_html=True)
     st.progress(consumed / len(word) if word else 1.0 if finished else 0.0)
+
+
+def animation_time(key):
+    # animations follow the chosen playback speed so they are never cut off
+    speed = st.session_state.get(key + "-speed", 0.65)
+    return max(0.3, min(0.9, speed * 0.9))
+
+
+def robot_settings(key, word, trace, i, accepted):
+    # how the robot looks at step i of a DFA page
+    state = trace[i]
+    finished = i == len(word)
+    mood = ("happy" if accepted else "sad") if finished else None
+    dur = animation_time(key)
+
+    if key != "inv1":
+        # history DFA: no cargo, the robot reads each command
+        move = None if not i else ("c" if word[i-1] == "c" else "note")
+        return dict(move=move, crates=None, mood=mood, dur=dur)
+
+    def count(s):
+        return None if s == "qD" else int(s[1:])
+
+    now = count(state)
+    if not i:
+        return dict(crates=[""] * now, mood=mood, dur=dur)
+
+    before = count(trace[i-1])
+    char = word[i-1]
+
+    if before is None:
+        # already in the dead state: nothing changes
+        return dict(crates=[], mood=mood, dur=dur)
+    if now is None and char == "p":
+        # capacity exceeded: the extra crate makes the stack topple
+        return dict(move="overflow", crates=[""] * before, mood=mood, dur=dur)
+    if now is None:
+        # drop with an empty tray
+        return dict(move="fail", crates=[], mood=mood, dur=dur)
+    if char == "p":
+        return dict(move="p", crates=[""] * now, mood=mood, dur=dur)
+    if char == "d":
+        return dict(move="d", crates=[""] * now, leaving="", mood=mood, dur=dur)
+    return dict(move="c", crates=[""] * now, mood=mood, dur=dur)
 
 
 def simulator_tab(key):
@@ -295,7 +395,7 @@ def simulator_tab(key):
             action = "Initialize empty history" if not i else f"Read {char}; shift the history and append the new command"
         left,right=st.columns([1.1,1],gap="medium")
         with left:
-            stage(word,i,state,action,visual,i==len(word),accepted,failed)
+            stage(word,i,state,action,visual,i==len(word),accepted,failed,bot=robot_settings(key,word,trace,i,accepted))
         with right:
             st.markdown("**Live state diagram**")
             st.graphviz_chart(dfa_diagram(dfa,info["order"],info["layout"],trace,i,info.get("positions")),width="stretch")
@@ -343,7 +443,12 @@ def pda_tab():
         cells=''.join(f'<div class="stack-item {"top" if j==0 else ""} {"bottom" if x=="$" else ""}">{html.escape(x)} <small>{"TOP" if j==0 else ""}</small></div>' for j,x in enumerate(reversed(stack)))
         visual=f'<div class="panel-label">LIFO STACK / DEPTH {max(0,len(stack)-1)}</div><div class="stack-well">{cells or "<span class=panel-note>EMPTY STACK</span>"}</div><div class="panel-note">Top is the next symbol to be popped.</div>'
         left,right=st.columns([1.2,1],gap="medium")
-        with left: stage(word,f["consumed"],f["state"],f["action"],visual,finished,accepted,finished and not accepted,f["error"])
+        held = [x for x in stack if x != "$"]
+        before = [x for x in frames[i-1]["stack"] if x != "$"] if i else []
+        move = "fail" if f["error"] is not None else "p" if f["action"].startswith("PUSH") else "d" if f["action"].startswith("POP") and f["read"] != "ε" else None
+        bot = dict(move=move, crates=held, leaving=before[-1] if move == "d" and before else None,
+                   mood=("happy" if accepted else "sad") if finished else None, dur=animation_time("pda"))
+        with left: stage(word,f["consumed"],f["state"],f["action"],visual,finished,accepted,finished and not accepted,f["error"],bot=bot)
         with right:
             st.markdown("**PDA state diagram**")
             dot='''digraph {rankdir=LR; node[shape=circle,style=filled,fillcolor=white]; start[shape=point]; start->q0; q0->q1[label="ε, ε → $"]; q1->q1[label="(, ε → (\\n[, ε → [\\n), ( → ε\\n], [ → ε"]; q1->q2[label="ε, $ → ε"]; q2[shape=doublecircle]; ''' + f'{f["state"]}[fillcolor="#ffd43b"];}}'

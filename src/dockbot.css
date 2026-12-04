@@ -39,3 +39,53 @@ h1,h2,h3,h4 {letter-spacing:-.025em;color:#163249}
 @keyframes arrive {from{transform:translateY(-8px);opacity:.4}to{transform:translateY(0);opacity:1}}@keyframes bot-in {from{transform:translateY(3px)}to{transform:translateY(0)}}
 @media(max-width:700px){.block-container{padding:1rem}.stage-grid{grid-template-columns:1fr}.hero h1 span{display:block;margin:0}.hero:after{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* robot motions: crates pile up on the tray; p adds one, d sets the top one down,
+   c looks around, overflow topples the stack, fail shakes; happy/sad on the last step */
+.robot .beam {opacity:0;transform-origin:120px 72px}
+.robot .crate {transform-box:fill-box;transform-origin:center}
+.robot .arm-l {transform-origin:84px 122px} .robot .arm-r {transform-origin:156px 122px}
+.robot .eyes, .robot .head {transform-origin:120px 73px}
+.robot .idle {animation:breathe 2.4s ease-in-out infinite}
+
+.act-p .crate.new {animation:arrive-crate var(--dur) cubic-bezier(.3,1.4,.6,1) both}
+.act-p .arm-l, .act-overflow .arm-l {animation:grab-l var(--dur) ease-in-out}
+.act-p .arm-r, .act-overflow .arm-r {animation:grab-r var(--dur) ease-in-out}
+
+.act-d .crate.leaving {animation:set-down var(--dur) ease-in both}
+.act-d .arm-l {animation:lower-l var(--dur) ease-in-out}
+.act-d .arm-r {animation:lower-r var(--dur) ease-in-out}
+
+.act-c .eyes {animation:look var(--dur) ease-in-out}
+.act-c .head {animation:tilt var(--dur) ease-in-out}
+.act-c .beam {animation:sweep var(--dur) ease-in-out}
+.act-c .antenna {animation:blink calc(var(--dur) / 2) ease-in-out 2}
+
+.act-note .head {animation:nod var(--dur) ease-in-out}
+.act-note .antenna {animation:blink calc(var(--dur) / 2) ease-in-out 2}
+
+.act-overflow .crate.new {animation:arrive-crate calc(var(--dur) * .5) ease-out both}
+.act-overflow .crate.held {animation:topple var(--dur) cubic-bezier(.5,0,.8,.6) calc(var(--dur) * .5) both}
+.act-overflow .crate.new {animation:arrive-crate calc(var(--dur) * .5) ease-out both, topple var(--dur) cubic-bezier(.5,0,.8,.6) calc(var(--dur) * .5) both}
+.act-overflow .botbody, .act-fail .botbody {animation:shake calc(var(--dur) * .7) ease-in-out calc(var(--dur) * .4)}
+.act-fail .arm-l {animation:lower-l var(--dur) ease-in-out} .act-fail .arm-r {animation:lower-r var(--dur) ease-in-out}
+
+.mood-happy .botbody {animation:hop .7s ease-out .2s 2}
+.mood-sad .head {animation:droop .8s ease-out .2s both}
+
+@keyframes breathe {0%,100%{transform:translateY(0)} 50%{transform:translateY(-2px)}}
+@keyframes arrive-crate {0%{opacity:0;transform:translate(-95px,var(--dy)) rotate(-25deg)} 15%{opacity:1} 60%{transform:translate(-20px,-18px) rotate(-6deg)} 100%{opacity:1;transform:translate(0,0) rotate(0)}}
+@keyframes set-down {0%{transform:translate(0,0)} 45%{transform:translate(45px,-10px) rotate(8deg)} 85%{opacity:1;transform:translate(92px,var(--dy)) rotate(0)} 100%{opacity:0;transform:translate(92px,var(--dy))}}
+@keyframes grab-l {0%,100%{transform:rotate(0)} 40%{transform:rotate(35deg)}}
+@keyframes grab-r {0%,100%{transform:rotate(0)} 40%{transform:rotate(-35deg)}}
+@keyframes lower-l {0%,100%{transform:rotate(0)} 45%{transform:rotate(-30deg)}}
+@keyframes lower-r {0%,100%{transform:rotate(0)} 45%{transform:rotate(30deg)}}
+@keyframes look {0%,100%{transform:translateX(0)} 25%{transform:translateX(-9px)} 65%{transform:translateX(9px)}}
+@keyframes tilt {0%,100%{transform:rotate(0)} 25%{transform:rotate(-5deg)} 65%{transform:rotate(5deg)}}
+@keyframes sweep {0%{opacity:0;transform:rotate(-14deg)} 30%{opacity:.2} 70%{opacity:.2;transform:rotate(14deg)} 100%{opacity:0;transform:rotate(0)}}
+@keyframes blink {50%{opacity:.2}}
+@keyframes nod {0%,100%{transform:rotate(0)} 40%{transform:translateY(4px) rotate(0)}}
+@keyframes topple {0%{transform:translate(0,0) rotate(0)} 70%{transform:translate(calc(var(--sx) * .8),calc(var(--dy) - 6px)) rotate(calc(var(--rot) * .8))} 100%{opacity:1;transform:translate(var(--sx),var(--dy)) rotate(var(--rot))}}
+@keyframes shake {0%,100%{transform:translateX(0)} 20%{transform:translateX(-7px)} 40%{transform:translateX(7px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)}}
+@keyframes hop {0%,100%{transform:translateY(0)} 40%{transform:translateY(-9px)}}
+@keyframes droop {to{transform:translateY(4px) rotate(-6deg)}}
