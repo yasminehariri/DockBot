@@ -315,15 +315,41 @@ def status_html(finished, accepted):
     return badge(accepted) if finished else '<span class="badge running">IN PROGRESS</span>'
 
 
-def stage(word, consumed, state, action, visual, finished, accepted, failed=False, error_at=None, bot=None):
-    st.markdown(f'''<div class="stage">
-      <div class="stage-top"><span>LIVE EXECUTION / STEP {consumed:02d} OF {len(word):02d}</span>{status_html(finished, accepted)}</div>
-      {command_tape(word, consumed, error_at)}
-      <div class="stage-grid"><div class="bot-panel">{robot(state,failed,**(bot or {}))}<div class="bot-label">DOCKBOT / {html.escape(state)}</div></div>
-      <div class="work-panel">{visual}</div></div>
-      <div class="action-line"><span>BOT ACTION</span><strong>{html.escape(action)}</strong></div>
-    </div>''', unsafe_allow_html=True)
-    st.progress(consumed / len(word) if word else 1.0 if finished else 0.0)
+
+def stage(word, consumed, state, action, visual, finished,
+          accepted, failed=False, error_at=None, bot=None):
+
+    stage_html = (
+        f'<div class="stage">'
+        f'<div class="stage-top">'
+        f'<span>LIVE EXECUTION / STEP {consumed:02d} OF {len(word):02d}</span>'
+        f'{status_html(finished, accepted)}'
+        f'</div>'
+        f'{command_tape(word, consumed, error_at)}'
+        f'<div class="stage-grid">'
+        f'<div class="bot-panel">'
+        f'{robot(state, failed, **(bot or {}))}'
+        f'<div class="bot-label">DOCKBOT / {html.escape(state)}</div>'
+        f'</div>'
+        f'<div class="work-panel">{visual}</div>'
+        f'</div>'
+        f'<div class="action-line">'
+        f'<span>BOT ACTION</span>'
+        f'<strong>{html.escape(action)}</strong>'
+        f'</div>'
+        f'</div>'
+    )
+
+    stage_html = "".join(
+        line.strip() for line in stage_html.splitlines()
+    )
+
+    st.markdown(stage_html, unsafe_allow_html=True)
+
+    st.progress(
+        consumed / len(word) if word else 1.0 if finished else 0.0
+    )
+
 
 
 def animation_time(key):

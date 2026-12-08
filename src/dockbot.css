@@ -89,3 +89,62 @@ h1,h2,h3,h4 {letter-spacing:-.025em;color:#163249}
 @keyframes shake {0%,100%{transform:translateX(0)} 20%{transform:translateX(-7px)} 40%{transform:translateX(7px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)}}
 @keyframes hop {0%,100%{transform:translateY(0)} 40%{transform:translateY(-9px)}}
 @keyframes droop {to{transform:translateY(4px) rotate(-6deg)}}
+
+
+/* Prevent execution panels from overflowing */
+.stage {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.stage-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    width: 100%;
+    min-width: 0;
+}
+
+.bot-panel,
+.work-panel {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.robot {
+    display: block;
+    width: 100%;
+    max-width: 205px;
+    height: auto;
+}
+
+.history-row,
+.cargo-row {
+    min-width: 0;
+    width: 100%;
+}
+
+.history-cell,
+.cargo {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.history-cell small,
+.panel-note,
+.action-line strong {
+    overflow-wrap: anywhere;
+}
+
+[data-testid="stColumn"] {
+    min-width: 0 !important;
+}
+
+@media (max-width: 700px) {
+    .stage-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
